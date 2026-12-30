@@ -27,6 +27,7 @@ import diseaseInformationRoutes from "./modules/disease-information/disease-info
 import farmBudgetRoutes from "./modules/farm-budgets/budget.routes.js";
 import expenseRoutes from "./modules/expenses/expense.routes.js";
 import fertilizerRecommendationRoutes from "./modules/fertilizer-recommendations/fertilizer-recommendation.routes.js";
+import chatbotRoutes from "./modules/chatbot/chatbot.routes.js";
 import analyticsRoutes from "./modules/analytics/analytics.routes.js";
 
 const app = express();
@@ -62,6 +63,7 @@ app.use("/api/v1/weather", weatherRoutes);
 app.use("/api/v1/disease-detection", diseaseDetectionRoutes);
 app.use("/api/v1/disease-information", diseaseInformationRoutes);
 app.use("/api/v1/farm-budgets", farmBudgetRoutes);
+app.use("/api/v1/chatbot", chatbotRoutes);
 app.use("/api/v1/expenses", expenseRoutes);
 app.use(
   "/api/v1/fertilizer-recommendations",

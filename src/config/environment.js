@@ -31,6 +31,10 @@ const environmentSchema = z.object({
     .url("AI service URL must be a valid URL")
     .default("http://127.0.0.1:8000"),
 
+  // Optional: only the AI farm assistant needs these.
+  GEMINI_API_KEY: z.string().trim().optional(),
+  GEMINI_MODEL: z.string().trim().min(1).default("gemini-flash-latest"),
+
   FIREBASE_PROJECT_ID: z
     .string()
     .min(1, "Firebase project ID is required"),
