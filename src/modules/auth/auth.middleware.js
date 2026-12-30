@@ -2,6 +2,7 @@
 import { firebaseAuth } from "../../config/firebase-admin.js";
 import ApiError from "../../utils/ApiError.js";
 import User from "./auth.model.js";
+import Farmer from "../farmers/farmer.model.js";
 
 const getFirebaseUser = async (req) => {
   const authHeader = req.headers.authorization;
@@ -64,18 +65,41 @@ export const authenticateUser = async (req, res, next) => {
   }
 };
 
+// Farm features work on a farmer profile. Accounts made without one (admins,
+// experts, older users) get an empty profile the first time they need it.
+const ensureFarmerProfile = async (userId) => {
+  try {
+    await Farmer.updateOne(
+      { user: userId },
+      { $setOnInsert: { user: userId } },
+      { upsert: true, setDefaultsOnInsert: true }
+    );
+  } catch (error) {
+    // Two requests created it at the same time: the profile exists.
+    if (error.code !== 11000) throw error;
+  }
+};
+
 export const authorizeRoles = (...allowedRoles) => {
-  return (req, res, next) => {
-    if (!req.user) {
-      return next(new ApiError(401, "Please authenticate first"));
-    }
+  // Farm features are open to every signed-in user. Each user still only
+  // sees their own farms and records.
+  const openToAll = allowedRoles.includes("farmer");
 
-    if (!allowedRoles.includes(req.user.role)) {
-      return next(
-        new ApiError(403, "You are not authorized to access this resource")
-      );
-    }
+  return async (req, res, next) => {
+    try {
+      if (!req.user) {
+        throw new ApiError(401, "Please authenticate first");
+      }
 
-    next();
+      if (!openToAll && !allowedRoles.includes(req.user.role)) {
+        throw new ApiError(403, "You are not authorized to access this resource");
+      }
+
+      if (openToAll) await ensureFarmerProfile(req.user.id);
+
+      next();
+    } catch (error) {
+      next(error);
+    }
   };
 };

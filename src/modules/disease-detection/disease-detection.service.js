@@ -53,7 +53,7 @@ export const detectCropDisease = async (userId, file) => {
             formData,
             {
                 headers: formData.getHeaders(),
-                timeout: 30000,
+                timeout: 100000,
                 maxBodyLength: 5 * 1024 * 1024,
             }
         );

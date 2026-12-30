@@ -9,7 +9,7 @@ export const getCropRecommendation = async (inputData) => {
             `${env.AI_SERVICE_URL}/api/v1/crop-recommendations/predict`,
             inputData,
             {
-                timeout: 10000,
+                timeout: 100000,
                 headers: {
                     "Content-Type": "application/json",
                 },
